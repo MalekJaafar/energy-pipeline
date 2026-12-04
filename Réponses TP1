@@ -1,0 +1,81 @@
+1/ Run the notebook 
+  2/ La cellule de chemin ne fonctionne pas car Le chemin du fichier est écrit en entier, 
+  à partir du disque C: de l'ordinateur de l'auteur (C:\Users\etudiant\Downloads\projet_final_v3\...).
+  Il ne marche que chez lui. Sur un autre ordinateur, 
+  le nom d'utilisateur et le dossier du projet ne sont pas les mêmes.
+
+  4/Après avoir relancé la cellule une deuxième fois, les graphiques ont gardé la même forme mais l'échelle de la consommation 
+  est devenue 1000 fois trop petite (environ 0,004 au lieu de 4), et final2 est vide. 
+  C'est parce que la cellule modifie final directement : à la deuxième exécution,
+  elle redivise par 1000 des valeurs déjà converties en GW. 
+  Le résultat dépend donc du nombre de fois où on lance la cellule, ce qui rend le notebook non reproductible.
+
+Question 1 : 
+les six obstacles : 
+1/ chemin en dur 
+2/ Packages non déclarés : comme seaborn 
+est importé alors qu'il n'est las installé 
+et le notebook ne dit nulle part quels packages il faut 
+ni dans quelle version .
+3/ Un résultat qui dépend de l'ordre des clics : il faut lancer 
+les cellules dans l'ordre. 
+4/ Des chiffres sans explications : Les seuils 500 et 15000 MW, −25 et 50 °C,
+ ou 5,2 GW sont écrits directement dans les cellules. 
+ On ne sait pas d'où ils viennent, et pour les changer 
+ il faut les chercher un par un dans le code.
+
+ 5/Pas de fonction : Le nettoyage est divisé dans des cellules . 
+Personne d'autre ne pas l'importer et le réutiliser ailleurs
+il doit tout copier collier .
+
+6/ Aucun test 
+7/ Noms pas clair comme df2,final,final2 ...
+8/ Pas de Readme : aucune explication sur ce que fait le projet
+d'ou viennent les données
+
+Question 2 : 
+Le notebook aurait planté des la premiére cellule
+il va pas trouver le module seaborn.
+Sans pyroject.toml rien n'indique quels packages installer ni 
+dans quelles versions.
+Les résultats auraient donc pu être 
+différents des siens .
+
+Question 3 : 
+Raison 1 : le / de pathlib met automatiquement le bon 
+séparateur selon le système ( \ sur windows , / sur Mac et Linux)
+donc le code marche sur tous les ordinatuers. 
+si on ecrit "/" on fait un chemin qui fonctionne sur un seul système.
+
+Raison 2 : path + "/" + data_dir colle juste du texte
+on peut oublier par exemple un séparateur et ça plante parce que path est un objet Path 
+n'est pas une chaîne. 
+
+Question 4 : 
+Les doublons du fichier tombent à 01:00 et 01:30 UTC 
+le 30 mars 2025 et le 29 mars 2026, 
+les nuits du passage à l'heure d'été. Ici, chaque paire a la même nature, 
+donc les deux méthodes donnent le même résultat. 
+Mais les données éCO2mix sont d'abord publiées en temps réel, 
+puis corrigées plus tard.
+Si une même heure se retrouve deux fois dans le fichier, 
+une fois en temps réel et une fois en consolidée , 
+et que la ligne temps réel arrive en premier, le notebook garde la valeur provisoire.
+La fonction, elle, trie par priorité 
+et garde la valeur consolidée, qui est la bonne.
+C'est donc le notebook qui se tromperait,
+et son résultat dépendrait en plus de l'ordre des lignes dans le fichier.
+
+Question 5 : 
+ça régle le problème de la cellule qu'il ne fallait pas relancer deux fois.
+Dans le notebook, final était modifié directement,
+donc chaque nouvelle exécution redivisait la consommation par 1000. 
+La fonction travaille sur une copie et renvoie un nouveau tableau sans toucher à celui qu'on lui donne. 
+On peut l'appeler autant de fois qu'on veut, le résultat ne change pas.
+
+Exercice D : 
+Le 30 mars 2025 en heure française n'a que 23 heures
+parce qu'on passe directement de 2h à 3H.
+Si on stockait l'heure locale, cette journée aurait une heure manquante, 
+et la nuit du passage à l'heure d'hiver aurait une heure en double.
+L'UTC ne change jamais d'heure : chaque jour a toujours 24 heures, et chaque instant a une seule écriture possible. On évite ainsi les trous et les doublons.

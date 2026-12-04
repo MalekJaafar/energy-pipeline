@@ -1,3 +1,84 @@
 # energy-pipeline
 
-You will write this README in TP1.
+Ce projet nettoie les données de consommation électrique de la région Provence-Alpes-Côte d'Azur et la météo de Marseille, puis les réunit dans un seul tableau avec une ligne par heure.
+
+## D'où viennent les données
+
+Une copie figée des deux fichiers se trouve dans `data/frozen/`. Elle ne change pas, ce qui permet à tout le monde d'obtenir les mêmes résultats.
+
+| Fichier | Contenu | Source |
+| `consumption_paca.csv` | Consommation et production d'électricité en PACA, toutes les 15 ou 30 minutes, depuis novembre 2024 (en MW) | ODRÉ, données régionales éCO2mix |
+| `weather_marseille.csv` | Température, vitesse du vent et humidité à Marseille, toutes les heures | Open-Meteo |
+
+## Installation
+
+Il faut Python 3.11 ou plus récent, et Git.
+
+Avec uv (conseillé) :
+
+```
+git clone https://github.com/MalekJaafar/energy-pipeline
+cd energy-pipeline
+uv sync
+uv run python check_setup.py
+```
+
+`uv sync` crée l'environnement du projet et installe les packages listés dans `pyproject.toml`, aux versions enregistrées dans `uv.lock`.
+
+Avec conda :
+
+```
+git clone https://github.com/MalekJaafar/energy-pipeline
+cd energy-pipeline
+conda create -n mlops python=3.12 -y
+conda activate mlops
+python -m pip install --upgrade pip
+pip install -e . --group dev
+python check_setup.py
+```
+
+Si tout est bien installé, la dernière commande se termine par `All good. You are ready for TP1.` Si une ligne affiche `[FAIL]`, la ligne juste en dessous explique quoi faire.
+
+## Réglages
+
+Les chemins et les constantes (dossier des données, code de la région, coordonnées de Marseille) sont dans `config.toml`. Pour lire les données depuis un autre dossier sans toucher au fichier, il suffit de définir la variable d'environnement `DATA_DIR`.
+
+## Utilisation
+
+```python
+import pandas as pd
+from energy_pipeline.config import load_config
+from energy_pipeline.transform import clean_consumption, clean_weather, build_hourly_table
+
+config = load_config()
+consommation = clean_consumption(pd.read_csv(config.data_dir / "frozen" / "consumption_paca.csv", sep=";"))
+meteo = clean_weather(pd.read_csv(config.data_dir / "frozen" / "weather_marseille.csv"))
+tableau = build_hourly_table(consommation, meteo)
+```
+
+Sur les données figées, `tableau` contient 18190 lignes et 9 colonnes.
+
+## Lancer les tests
+
+```
+uv run pytest
+uv run ruff check
+```
+
+`pytest` vérifie les règles de nettoyage sur de petits tableaux faits à la main. `ruff` repère les erreurs courantes dans le code. Avec conda, on active l'environnement et on tape les mêmes commandes sans `uv run`.
+
+## Colonnes du tableau final
+
+Toutes les heures sont en UTC, ce qui évite les trous et les doublons au moment des changements d'heure.
+
+| Colonne | Ce qu'elle contient | Unité |
+|---|---|---|
+| `timestamp` | Début de l'heure | date et heure UTC |
+| `consumption_mw` | Consommation électrique moyenne sur l'heure | MW |
+| `solar_mw` | Production solaire moyenne | MW |
+| `wind_mw` | Production éolienne moyenne | MW |
+| `hydro_mw` | Production hydraulique moyenne | MW |
+| `thermal_mw` | Production thermique moyenne | MW |
+| `temperature_c` | Température de l'air à 2 m | °C |
+| `wind_kmh` | Vitesse du vent à 10 m | km/h |
+| `humidity_pct` | Humidité relative à 2 m | % |
