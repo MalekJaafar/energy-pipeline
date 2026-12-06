@@ -1,0 +1,53 @@
+TP2 
+Question 1 : 
+La colonne nature dit où en est la vérification de la donnée. 
+Le temps réel est publié presque en direct et reste provisoire. 
+Les données consolidées ont été vérifiées et corrigées le mois suivant.
+Les définitives sont la version finale, validée l'année d'après.
+Pour un rapport, on prend les définitives, ce sont les plus fiables.
+
+
+Question 2 : L'archive d'Open-Meteo contient de la météo observée, 
+calculée à partir de mesures qui arrivent avec quelques jours de retard. 
+Pour les heures les plus récentes, la valeur n'existe pas encore, donc on obtient des NaN. 
+Dans clean_weather, c'est la ligne df = df.dropna(subset=["temperature_c"]) qui enlève ces lignes.
+
+Question 3 : 
+Si la plage est trop étroite, le pipeline refuse des valeurs vraies mais inhabituelles, 
+et il s'arrête pour rien. 
+Si elle est trop large, il laisse passer des valeurs fausses, 
+comme une erreur d'unité , 
+et ces erreurs finissent dans le tableau sans que personne ne le remarque. 
+Il faut donc une marge confortable autour des valeurs observées, sans aller jusqu'à accepter n'importe quoi.
+
+Question 4 : 
+Avec strict=True, toute colonne qui n'est pas décrite dans le schéma fait échouer la validation.
+Si l'API renomme une colonne ou en ajoute une nouvelle, 
+le pipeline s'arrête tout de suite avec un message clair, au lieu d'enregistrer un tableau avec une colonne en trop,
+ou une colonne vide qui fausserait les calculs sans qu'on s'en rende compte.
+
+Question 5 : 
+Un CSV ne contient que du texte : il ne garde pas les types des colonnes. 
+Au TP1, il fallait retransformer les dates avec pd.to_datetime(..., utc=True) et les nombres avec pd.to_numeric 
+à chaque lecture. 
+Parquet enregistre le type de chaque colonne. 
+Quand on relit le fichier, timestamp est directement une date en UTC (datetime64[ns, UTC]) 
+et les autres colonnes sont des nombres (float64), sans rien convertir. 
+En plus, le fichier est compressé, donc plus léger et plus rapide à lire.
+
+Question 6 : 
+Par exemple, si l'API ne renvoie presque rien, on le voit tout de suite :
+la ligne ingest affiche 0 ligne de consommation, ou beaucoup moins que d'habitude. 
+Autre cas : l'ingest est normal, mais la ligne transform sort beaucoup moins d'heures que prévu. 
+Ça veut dire que la jointure a perdu des données en route, 
+par exemple parce que les dates de la météo et de la consommation ne sont plus dans le même fuseau horaire. 
+Comparer les chiffres d'une étape à l'autre suffit pour voir où ça coince.
+
+Question 7 : 
+Les données d'électricité sont d'abord publiées en temps réel,
+puis corrigées plus tard (consolidées, puis définitives). 
+Une heure déjà enregistrée a donc pu être améliorée depuis. 
+Si on gardait l'ancienne ligne, on resterait bloqué sur une valeur provisoire, 
+même après sa correction. 
+En gardant la nouvelle, le fichier se met à jour avec la version la plus récente, donc la plus fiable.
+

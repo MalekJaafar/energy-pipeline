@@ -43,6 +43,30 @@ Si tout est bien installé, la dernière commande se termine par `All good. You 
 
 Les chemins et les constantes (dossier des données, code de la région, coordonnées de Marseille) sont dans `config.toml`. Pour lire les données depuis un autre dossier sans toucher au fichier, il suffit de définir la variable d'environnement `DATA_DIR`.
 
+## Le pipeline
+
+Toute la chaîne se lance avec une seule commande :
+```
+ingest -> validate -> transform -> validate -> save
+```
+
+Le pipeline récupère les données, vérifie la consommation brute, nettoie et joint les deux sources, revérifie le tableau final, puis l'enregistre dans `data/processed/energy_hourly.parquet`. Si une vérification échoue, rien n'est enregistré et la commande s'arrête avec une erreur.
+
+À partir de la copie figée :
+
+```
+uv run python -m energy_pipeline.pipeline --source frozen
+```
+
+À partir des API ODRÉ et Open-Meteo, sur les 10 derniers jours :
+
+```
+uv run python -m energy_pipeline.pipeline --source api --days 10
+```
+
+On peut relancer le pipeline autant de fois qu'on veut : une heure déjà présente dans le fichier est remplacée par sa version la plus récente, jamais ajoutée en double.
+
+
 ## Utilisation
 
 ```python
@@ -51,7 +75,9 @@ from energy_pipeline.config import load_config
 from energy_pipeline.transform import clean_consumption, clean_weather, build_hourly_table
 
 config = load_config()
-consommation = clean_consumption(pd.read_csv(config.data_dir / "frozen" / "consumption_paca.csv", sep=";"))
+consommation = clean_consumption(
+    pd.read_csv(config.data_dir / "frozen" / "consumption_paca.csv", sep=";")
+)
 meteo = clean_weather(pd.read_csv(config.data_dir / "frozen" / "weather_marseille.csv"))
 tableau = build_hourly_table(consommation, meteo)
 ```
