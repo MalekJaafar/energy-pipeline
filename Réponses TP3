@@ -33,3 +33,6 @@ Git garde toutes les versions d'un fichier pour toujours. Avec un gros fichier m
 Exercice B : 
 Le run est marqué en échec et GitHub envoie un e-mail. Le téléchargement fonctionne (960 lignes de consommation, 264 de météo), mais la validation s'arrête avec le message validation failed, nothing was saved. 960 problem(s), suivi des premières valeurs refusées par la règle in_range(500, 4000), comme 4433 ou 5391 MW. Rien n'a été enregistré : le pipeline s'est arrêté avant d'écrire le fichier Parquet, et GitHub a sauté l'étape de commit. Le tableau du dépôt garde donc les dernières données valides.
 
+Exercice C. Avec print(len(...)), le log affiche 6, la longueur de la clé. Avec echo $DEMO_API_KEY, le log affiche *** à la place de la valeur GitHub reconnaît la valeur des secrets et la masque automatiquement dans les logs.
+
+Question 7. Supprimer le fichier dans un nouveau commit ne fait que l'enlever de la version actuelle. Git garde tout l'historique, donc la clé reste visible dans l'ancien commit, et n'importe qui peut la retrouver. Sur un dépôt public, des robots la récupèrent souvent en quelques minutes. La seule vraie solution est de considérer la clé comme volée : il faut la révoquer sur le site du service, en générer une nouvelle, et la ranger cette fois dans .env et dans les Secrets de GitHub.

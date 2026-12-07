@@ -110,3 +110,12 @@ Toutes les heures sont en UTC, ce qui évite les trous et les doublons au moment
 | `temperature_c` | Température de l'air à 2 m | °C |
 | `wind_kmh` | Vitesse du vent à 10 m | km/h |
 | `humidity_pct` | Humidité relative à 2 m | % |
+
+## Automation
+
+Deux workflows GitHub Actions tournent automatiquement (fichiers dans `.github/workflows/`) :
+
+- **tests** (`tests.yml`) : à chaque push et à chaque pull request, GitHub installe le projet avec `uv sync --locked`, puis lance `ruff check`, `ruff format --check` et `pytest`. Le badge en haut de ce README montre le résultat du dernier run.
+- **refresh data** (`refresh.yml`) : tous les jours à 05:17 UTC (6 h 17 à Paris en hiver), GitHub lance le pipeline sur les 10 derniers jours depuis les API. Si le tableau `data/processed/energy_hourly.parquet` a changé, il est commité par `github-actions[bot]`. On peut aussi le lancer à la main avec le bouton *Run workflow*.
+
+Les résultats se trouvent dans l'onglet **Actions** du dépôt. En cas d'échec, GitHub envoie un e-mail.
