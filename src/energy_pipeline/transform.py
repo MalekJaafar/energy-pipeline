@@ -63,6 +63,10 @@ def clean_weather(raw: pd.DataFrame) -> pd.DataFrame:
     # 5. On enlève les lignes sans température
     df = df.dropna(subset=["temperature_c"])
 
+    # 5 bis. On enlève les lignes où la vitesse du vent est négative 
+    vent_negatif = df["wind_kmh"] < 0
+    df = df[~vent_negatif]
+
     # 6. On garde une seule ligne par heure
     df = df.drop_duplicates("timestamp")
 

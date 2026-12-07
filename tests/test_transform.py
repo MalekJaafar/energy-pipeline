@@ -1,6 +1,6 @@
 import pandas as pd
 
-from energy_pipeline.transform import clean_consumption
+from energy_pipeline.transform import clean_consumption, clean_weather
 
 
 def raw_consumption(rows):
@@ -49,3 +49,19 @@ def test_clean_consumption_daylight_saving_day_has_24_hours():
     raw = raw_consumption(rows)
     result = clean_consumption(raw)
     assert result["timestamp"].nunique() == 24
+
+def test_clean_weather_drops_negative_wind():
+    # Deux heures de météo : la première a un vent négatif 
+    raw = pd.DataFrame(
+        {
+            "time": ["2025-01-01T00:00", "2025-01-01T01:00"],
+            "temperature_2m": [10.0, 11.0],
+            "wind_speed_10m": [-5.0, 20.0],
+            "relative_humidity_2m": [80, 75],
+        }
+    )
+    clean = clean_weather(raw)
+
+    # Il ne doit rester qu'une seule ligne : celle avec un vent de 20 km/h
+    assert len(clean) == 1
+    assert clean.loc[0, "wind_kmh"] == 20.0
