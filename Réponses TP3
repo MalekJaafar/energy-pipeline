@@ -19,3 +19,17 @@ c'est le workflow des tests qui a protégé le main.
 Il s'est lancé automatiquement sur la pull request et a montré ne croix rouge avant toute fusion.
 Personne n'a eu besoin de lancer pytest à la main.
 L'erreur a été repérée sur la branche, et main n'a jamais reçu le code faux.
+
+Question 4 : 
+C'est la fusion mise en place au TP2 dans merge_with_existing : les nouvelles lignes sont ajoutées au tableau existant, puis on supprime les doublons pour ne garder qu'une ligne par heure, la plus récente. On peut donc relancer le pipeline sur des heures déjà présentes autant de fois qu'on veut : le tableau ne contient jamais deux fois la même heure.
+On récupère 10 jours plutôt qu'un pour rattraper ce qui a pu manquer : un run qui a échoué ou démarré en retard, ou des heures publiées en « temps réel » puis corrigées plus tard en version consolidée. Comme on garde la version la plus récente de chaque heure, ces corrections remplacent automatiquement les anciennes valeurs.
+
+Question 5.
+Un commit vide chaque jour remplirait l'historique de commits qui ne changent rien. On aurait du mal à voir quand les données ont réellement changé, et chaque commit inutile oblige à faire un git pull de plus. Avec « No new data. », l'historique ne garde que les vrais changements.
+
+Question 6.
+Git garde toutes les versions d'un fichier pour toujours. Avec un gros fichier modifié souvent, le dépôt grossit à chaque commit, devient lent à cloner, et GitHub refuse de toute façon les fichiers de plus de 100 Mo. En plus, Git compare des lignes de texte : il ne sait pas comparer ni fusionner proprement des fichiers binaires comme le Parquet. Pour ces cas-là, on stocke les données ailleurs , et Git ne garde que le code.
+
+Exercice B : 
+Le run est marqué en échec et GitHub envoie un e-mail. Le téléchargement fonctionne (960 lignes de consommation, 264 de météo), mais la validation s'arrête avec le message validation failed, nothing was saved. 960 problem(s), suivi des premières valeurs refusées par la règle in_range(500, 4000), comme 4433 ou 5391 MW. Rien n'a été enregistré : le pipeline s'est arrêté avant d'écrire le fichier Parquet, et GitHub a sauté l'étape de commit. Le tableau du dépôt garde donc les dernières données valides.
+
