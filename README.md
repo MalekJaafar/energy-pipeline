@@ -1,4 +1,6 @@
 # energy-pipeline
+![tests](https://github.com/MalekJaafar/energy-pipeline/actions/workflows/tests.yml/badge.svg)
+
 
 Ce projet nettoie les données de consommation électrique de la région Provence-Alpes-Côte d'Azur et la météo de Marseille, puis les réunit dans un seul tableau avec une ligne par heure.
 
