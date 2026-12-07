@@ -13,3 +13,9 @@ Ils n'existent pas sur la machine Linux de GitHub, donc le run aurait planté to
 Le deuxième, ce sont les packages utilisés dans le notebook mais jamais déclarés dans pyproject.toml :
 la machine ne les aurait pas installés et on aurait eu une ImportError. 
 On aurait aussi repéré les cellules qui ne fonctionnaient que si on les lançait dans un certain ordre.
+
+Question 3 : 
+c'est le workflow des tests qui a protégé le main.
+Il s'est lancé automatiquement sur la pull request et a montré ne croix rouge avant toute fusion.
+Personne n'a eu besoin de lancer pytest à la main.
+L'erreur a été repérée sur la branche, et main n'a jamais reçu le code faux.
