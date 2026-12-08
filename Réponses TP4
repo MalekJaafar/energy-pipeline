@@ -1,0 +1,80 @@
+Question 1 : 
+En juillet, Paris est en UTC+2, donc le jour UTC se termine à 2h du matin heure de Paris.
+Si on découpait les jours en UTC, une soirée tardive (de minuit à 2h) serait comptée dans le mauvais jour, 
+et l'heure du pic serait décalée de 2 heures : un pic à 19h à Paris apparaîtrait à 17h. 
+Le KPI ne correspondrait plus à la vie réelle de la région.
+
+Question 2 : 
+energy_gwh serait très faux, parce que c'est une somme : 
+avec 5 heures au lieu de 24, on trouverait environ 5 fois moins d'énergie. 
+mean_mw bougerait peu, parce que c'est une moyenne : elle se calcule sur les heures présentes.
+
+Question 3 : 
+L'électricité circule sur le réseau national.
+Ce qui est produit dans la région peut partir ailleurs, et la région reçoit aussi de l'électricité produite ailleurs (nucléaire, par exemple). 
+Le chiffre compare simplement deux totaux.
+Il ne dit pas d'où vient l'électricité que les gens consomment, et il pourrait même dépasser 100 %. 
+L'avertissement doit être écrit dans le tableau de bord, juste à côté du chiffre (une note ou une infobulle), parce que c'est là que le lecteur le voit.
+
+Part A 
+Exercice A : 3 : Le 4e jour ne change rien au résultat parce qu'il n'est jamais utilisé dans le calcul.
+La fonction thermosensitivity ne garde que les jours froids, ceux où la température moyenne est inférieure à 15 °C,
+c'est-à-dire ceux où le chauffage fait vraiment varier la consommation.
+Avec 25 °C, ce jour est retiré dès le départ, avant que la droite soit tracée.
+Sa consommation de 9999 MW, qui semble anormale, ne peut donc pas fausser la pente. 
+Seuls les trois jours froids comptent, et on y voit que chaque degré en moins ajoute 100 MW de consommation.
+
+Question 4
+Un jour est « de forte demande » quand sa consommation moyenne dépasse le seuil.
+Si on donne mean_mw au modèle, on lui donne donc la réponse, et le score devient parfait.
+Mais le matin, on ne connaît pas encore la consommation de la journée, donc le modèle ne servirait à rien en pratique. 
+Cette erreur s'appelle une fuite de données (data leakage).
+
+Question 5
+Des jours qui se suivent se ressemblent beaucoup, surtout pendant une vague de froid.
+Avec un découpage aléatoire, le modèle pourrait apprendre sur le lundi et le mercredi,
+puis être testé sur le mardi : il connaîtrait déjà presque la réponse. 
+Son score serait trop optimiste, alors qu'en réalité il doit prédire des jours futurs qu'il n'a jamais vus.
+
+Question 6
+Si on calculait le seuil sur toutes les données, il dépendrait aussi des jours de test, donc du futur. 
+Le modèle profiterait alors d'une information qu'il n'est pas censé avoir. 
+Le seuil doit donc être calculé uniquement sur la partie d'entraînement.
+
+Question 7
+La baseline sert de point de comparaison. 
+Elle prédit toujours pas de forte demande , sans regarder les données : 
+elle ne trouve donc jamais un jour chargé, ce qui donne un F1 de 0, et son AUC de 0,5 correspond au hasard.
+On l'enregistre pour vérifier que les autres modèles apprennent vraiment quelque chose. 
+Un modèle n'a d'intérêt que s'il fait nettement mieux qu'elle.
+
+Question 8
+La feature qui pèse le plus est  mean_mw_lag1,la consommation d'hier. 
+La consommation change peu d'un jour à l'autre : si hier était très chargé, aujourd'hui le sera probablement aussi. 
+Une question plus difficile et plus utile serait de prévoir une forte demande plusieurs jours à l'avance, 
+par exemple dans 3 ou 7 jours, pour laisser au gestionnaire du réseau le temps de s'organiser.
+
+Question 9
+Le tableau grandit tous les jours avec les nouvelles données. 
+Dans trois mois, un nouvel entraînement n'utilisera ni les mêmes dates ni le même seuil, et les scores changeront.
+Grâce à ces paramètres, on saura toujours sur quelle période chaque modèle a été entraîné et testé, et avec quel seuil.
+On pourra donc comparer les runs correctement et comprendre si un score a changé à cause du modèle ou simplement à cause des données.
+
+Question 10
+Comme on n'a pas de bonne réponse à comparer, on juge directement la qualité des groupes.
+La silhouette dit si chaque jour est proche des jours de son groupe et loin des autres groupes : on la veut haute. 
+Le Davies-Bouldin mesure à quel point les groupes se chevauchent : on le veut bas. 
+La stabilité vérifie qu'on retrouve les mêmes groupes quand on relance l'algorithme avec un autre point de départ : on la veut proche de 1. 
+Enfin, le plus petit groupe doit contenir assez de jours, sinon il ne représente que quelques cas isolés.
+
+Question 11
+Avec une stabilité de 0,4, les groupes changent presque à chaque fois qu'on relance le calcul. 
+Ce qu'on écrirait dans le rapport dépendrait donc du hasard, et quelqu'un qui referait l'analyse trouverait d'autres groupes. 
+Même avec une bonne silhouette, un résultat qu'on ne peut pas reproduire ne peut pas servir de base à des conclusions.
+
+Question 12
+Le meilleur score ne donne pas forcément le regroupement le plus utile. 
+Avec 2 groupes, on retrouve souvent une séparation qu'on connaît déjà, comme semaine et week-end, ou été et hiver.
+Avec 4 groupes, le score est un peu plus bas, mais les types de journées peuvent être plus intéressants.
+Le score sert surtout à écarter les mauvais choix. La décision finale revient à la personne qui utilisera les groupes, par exemple l'opérateur du réseau électrique.
+
