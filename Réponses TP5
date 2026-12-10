@@ -1,0 +1,25 @@
+Question 1 : 
+On doit d'abord examiner les dates d'entraînement et de test :
+le modèle a appris jusqu'à fin 2025 et a été testé jusqu'au 
+7 décembre 2026 donc il n'a jamais vu les données en 2027.
+Aprés on regarde le seuil : threshold_mw parce que si la consommation
+a changé ce seuil ne correspond peut etre pas a la réalité .
+
+Question 2 : 
+On peut le charger par ce que c'est nous qui l'avons crée à partir
+de notre propre MLFlow et qu'il est versionné dans notre Git : on sait d'ou il vient.
+Il ne faudrait jamais charger un .joblib venu d'une source 
+inconnue par exemple un téléchargé sur Internet, car il peut
+exécuter du code malveillant sur la machine.
+
+Question 3  : 
+Sans ttl, Streamlit garderait le tableau en mémoire tant que l'application tourne, sans jamais le relire. 
+Demain, après le rafraîchissement quotidien, le fichier contiendrait une nouvelle journée, *
+mais l'utilisateur verrait toujours les anciennes données. 
+Le bandeau afficherait une date de plus en plus vieille, et passerait même au rouge, alors que les données à jour existent bien. 
+Avec ttl=3600, le fichier est relu au plus tard une heure après.
+
+Question 4 : 
+Tous les calculs (les KPIs, les features, la fraîcheur) sont des fonctions de src/, déjà vérifiées par les tests pytest. 
+L'application ne fait que les afficher : si un chiffre est faux, il suffit de corriger et de tester une seule fonction. 
+Et si on remplace Streamlit par un autre outil, on réutilise ces fonctions telles quelles, et il n'y a que l'affichage à refaire.
