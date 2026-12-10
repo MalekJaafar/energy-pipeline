@@ -23,3 +23,10 @@ Question 4 :
 Tous les calculs (les KPIs, les features, la fraîcheur) sont des fonctions de src/, déjà vérifiées par les tests pytest. 
 L'application ne fait que les afficher : si un chiffre est faux, il suffit de corriger et de tester une seule fonction. 
 Et si on remplace Streamlit par un autre outil, on réutilise ces fonctions telles quelles, et il n'y a que l'affichage à refaire.
+
+Question 5
+L'application a tout trouvé dans le dépôt GitHub, sauf les packages. 
+Le code vient de src/ et de app/, les données du fichier data/processed/energy_hourly.parquet, commité depuis le TP3 et mis à jour chaque jour par le workflow refresh data,
+ et les modèles du dossier models/, exportés depuis MLflow à l'étape 1. 
+ Les packages ont été installés par uv sync, aux versions exactes notées dans uv.lock. 
+ L'application ne dépend donc d'aucun fichier qui n'existe que sur mon ordinateur.

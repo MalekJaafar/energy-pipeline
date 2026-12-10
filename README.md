@@ -119,3 +119,22 @@ Deux workflows GitHub Actions tournent automatiquement (fichiers dans `.github/w
 - **refresh data** (`refresh.yml`) : tous les jours à 05:17 UTC (6 h 17 à Paris en hiver), GitHub lance le pipeline sur les 10 derniers jours depuis les API. Si le tableau `data/processed/energy_hourly.parquet` a changé, il est commité par `github-actions[bot]`. On peut aussi le lancer à la main avec le bouton *Run workflow*.
 
 Les résultats se trouvent dans l'onglet **Actions** du dépôt. En cas d'échec, GitHub envoie un e-mail.
+
+## Application
+
+L'application montre les indicateurs, la prédiction des jours de forte demande, les types de journées et le suivi des données.
+
+Pour la lancer, depuis la racine du projet :
+
+```
+uv run streamlit run app/streamlit_app.py
+```
+
+Elle s'ouvre dans le navigateur à l'adresse http://localhost:8501. Pour l'arrêter : Ctrl + C dans le terminal.
+
+Les modèles utilisés sont dans `models/`. Pour les mettre à jour après un nouvel entraînement :
+
+```
+uv run python -m energy_pipeline.export_models
+
+```
