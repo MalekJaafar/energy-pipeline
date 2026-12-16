@@ -1,0 +1,26 @@
+Question 1 :
+Avec les 30 jours précédents, on comparerait par exemple novembre à octobre. 
+Chaque automne, la température baisse et la consommation monte à cause du chauffage, donc on détecterait une dérive tous les ans 
+alors que c'est juste le changement de saison.
+Avec tout l'historique, on mélangerait toutes les saisons dans la référence 
+: un mois d'hiver ou d'été paraîtrait toujours différent de cette moyenne de l'année. 
+Comparer avec la même période de l'année précédente enlève l'effet des saisons.
+
+Question 2 : 
+Cette année, la période est environ 1,5 °C plus chaude que l'an dernier (11,7 °C contre 10,1 °C en moyenne).
+Le pipeline n'est pas cassé : les données sont fraîches, complètes et cohérentes. 
+La dérive vient de la météo réelle, qui change d'une année sur l'autre, et pas d'une erreur.
+Pour le modèle, il faut le vérifier plutôt que le supposer. 
+Une année plus douce donne une consommation plus basse, donc moins de jours au-dessus du seuil de 5228 MW calculé l'an dernier.
+
+Question 3 : 
+Une donnée vieille ou incomplète est une vraie panne : il faut réparer quelque chose. La dérive, elle, peut être normale, par exemple un hiver plus doux.
+Si elle bloquait le workflow, il deviendrait rouge presque tous les jours (ici, 4 colonnes sur 5 dérivent), et on finirait par ignorer les alertes.
+La dérive est donc un signal à examiner, pas une erreur. Je la rendrais bloquante si elle signale un problème de données plutôt qu'un changement réel : 
+par exemple un capteur qui renvoie toujours la même valeur, un changement d'unité (des kW au lieu des MW), 
+ou une dérive très forte sur une colonne qui sert directement au modèle en production.
+
+Exercice B : en enlevant 3 jours au milieu des 30 derniers jours,
+c'est le contrôle de complétude qui détecte le trou : il manque 72 heures sur 720, soit 10 %, au-delà de la limite de 2 %. 
+Le contrôle de fraîcheur seul ne l'aurait pas vu : il ne regarde que la dernière ligne, qui est toujours récente (46,7 heures). 
+
