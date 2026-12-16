@@ -138,3 +138,13 @@ Les modèles utilisés sont dans `models/`. Pour les mettre à jour après un no
 uv run python -m energy_pipeline.export_models
 
 ```
+
+## Monitoring
+
+Chaque matin, après le rafraîchissement, le workflow `refresh data` vérifie les données avec `python -m energy_pipeline.monitoring --check` :
+
+- **Fraîcheur** : la dernière ligne doit avoir moins de **72 heures**.
+- **Complétude** : il doit manquer au plus **2 % des heures** sur les 30 derniers jours.
+- **Dérive** : les 30 derniers jours sont comparés aux mêmes jours de l'année précédente (distance de Wasserstein, seuil 0,1). La dérive est signalée dans `reports/monitoring.json` et dans l'onglet Monitoring de l'application, mais elle ne bloque pas le workflow.
+
+**Un run rouge** veut dire que les données sont trop vieilles ou incomplètes : le rafraîchissement est cassé (API indisponible, trou dans les données…). Il faut lire la ligne `CHECK FAILED` du run, puis relancer le workflow ou combler le trou. La page Evidently complète est disponible dans les *Artifacts* du run, pendant 14 jours.

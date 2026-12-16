@@ -24,3 +24,10 @@ Exercice B : en enlevant 3 jours au milieu des 30 derniers jours,
 c'est le contrôle de complétude qui détecte le trou : il manque 72 heures sur 720, soit 10 %, au-delà de la limite de 2 %. 
 Le contrôle de fraîcheur seul ne l'aurait pas vu : il ne regarde que la dernière ligne, qui est toujours récente (46,7 heures). 
 
+
+Question 5
+Quand une étape échoue, GitHub saute normalement toutes les étapes suivantes. Sans if: always(), le matin où le contrôle détecte des données trop vieilles ou incomplètes, la page Evidently ne serait pas gardée en artefact, alors que c'est elle qui aide à comprendre le problème. Le tableau et monitoring.json ne seraient pas commités non plus, et l'application continuerait d'afficher l'ancien résumé comme si tout allait bien.
+
+Question 6
+Par défaut, l'e-mail part seulement à la personne liée au workflow, en général celle qui l'a créé ou modifié en dernier. Dans un groupe, c'est donc souvent une seule personne, et si elle ne lit pas ses mails, personne ne voit l'alerte. Pour prévenir tout le monde, j'ajouterais à la fin du workflow une étape avec if: failure() qui envoie un message dans le canal du groupe (Discord par exemple), ou qui ouvre automatiquement une issue GitHub assignée à tous les membres. Chacun peut aussi activer « Watch » sur le dépôt pour recevoir les notifications des Actions.
+
