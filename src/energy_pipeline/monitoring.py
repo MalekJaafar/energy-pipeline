@@ -11,15 +11,19 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+import joblib
 import pandas as pd
 from evidently import Report
 from evidently.presets import DataDriftPreset, DataSummaryPreset
+from sklearn.metrics import precision_score, recall_score
 
+from energy_pipeline import features, kpis
 from energy_pipeline.config import PROJECT_ROOT, load_config
 from energy_pipeline.pipeline import OUTPUT_NAME
 
 logger = logging.getLogger("energy_pipeline")
 REPORTS_DIR = PROJECT_ROOT / "reports"
+MODELS_DIR = PROJECT_ROOT / "models"
 
 MAX_AGE_HOURS = 72  # older than this, the table is called stale
 MAX_MISSING_HOURS_SHARE = 0.02  # share of hours absent from the last 30 days
@@ -97,6 +101,63 @@ def drift_report(reference: pd.DataFrame, current: pd.DataFrame, html_path: Path
     return drifted
 
 
+# ---------- Exercice C : performance du classifieur sur les 30 derniers jours ----------
+
+
+def model_performance(hourly: pd.DataFrame, days: int = CURRENT_DAYS) -> dict:
+    """Precision and recall of the exported classifier on the last `days` days."""
+    # on charge le modèle exporté au TP5 et sa carte d'identité
+    model = joblib.load(MODELS_DIR / "high-demand-classifier.joblib")
+    card = json.loads((MODELS_DIR / "high-demand-classifier.json").read_text(encoding="utf-8"))
+    threshold = float(card["params"]["threshold_mw"])
+
+    # on prépare les features, une ligne par jour, et on garde les derniers jours
+    daily = kpis.daily_summary(hourly)
+    table = features.build_daily_features(daily).tail(days)
+
+    # la vraie réponse : la consommation du jour a-t-elle dépassé le seuil ?
+    true_labels = (table["mean_mw"] > threshold).astype(int)
+    # ce que le modèle avait prédit
+    predicted = model.predict(table[features.CLASSIFIER_FEATURES])
+
+    return {
+        "days": len(table),
+        "high_demand_days": int(true_labels.sum()),
+        "precision": round(float(precision_score(true_labels, predicted, zero_division=0)), 4),
+        "recall": round(float(recall_score(true_labels, predicted, zero_division=0)), 4),
+        "card_precision": card["metrics"]["precision"],
+        "card_recall": card["metrics"]["recall"],
+    }
+
+
+# ---------- Exercice D : part de chaque groupe, cette année et l'an dernier ----------
+
+
+def cluster_shares(hourly: pd.DataFrame, days: int = CURRENT_DAYS) -> dict:
+    """Share of each cluster in the last `days` days and in the same days one year earlier."""
+    # on charge le modèle de clustering exporté au TP5
+    model = joblib.load(MODELS_DIR / "daily-profile-clusters.joblib")
+
+    # une ligne par jour : la forme de la journée (24 heures)
+    profiles = features.daily_profiles(hourly)
+    dates = pd.to_datetime(pd.Series(profiles.index, index=profiles.index))
+
+    # les deux périodes : les derniers jours, et les mêmes jours un an plus tôt
+    last_day = dates.max()
+    start = last_day - pd.Timedelta(days=days)
+    one_year = pd.Timedelta(days=365)
+    current = profiles[dates > start]
+    reference = profiles[(dates > start - one_year) & (dates <= last_day - one_year)]
+
+    def shares(period: pd.DataFrame) -> dict:
+        # on prédit le groupe de chaque jour, puis on calcule la part de chaque groupe
+        labels = pd.Series(model.predict(period))
+        counts = labels.value_counts(normalize=True).sort_index()
+        return {str(cluster): round(float(share), 4) for cluster, share in counts.items()}
+
+    return {"current": shares(current), "reference": shares(reference)}
+
+
 def run(reports_dir: Path = REPORTS_DIR, now: datetime | None = None) -> dict:
     """Compute every check, write reports/monitoring.html and reports/monitoring.json."""
     hourly = pd.read_parquet(load_config().data_dir / "processed" / OUTPUT_NAME)
@@ -109,6 +170,9 @@ def run(reports_dir: Path = REPORTS_DIR, now: datetime | None = None) -> dict:
         "reference_period": [str(reference["timestamp"].min()), str(reference["timestamp"].max())],
         "current_period": [str(current["timestamp"].min()), str(current["timestamp"].max())],
         "drift": drift_report(reference, current, reports_dir / "monitoring.html"),
+        # exercices C et D
+        "model_performance": model_performance(hourly),
+        "cluster_shares": cluster_shares(hourly),
     }
     (reports_dir / "monitoring.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary

@@ -31,3 +31,10 @@ Quand une étape échoue, GitHub saute normalement toutes les étapes suivantes.
 Question 6
 Par défaut, l'e-mail part seulement à la personne liée au workflow, en général celle qui l'a créé ou modifié en dernier. Dans un groupe, c'est donc souvent une seule personne, et si elle ne lit pas ses mails, personne ne voit l'alerte. Pour prévenir tout le monde, j'ajouterais à la fin du workflow une étape avec if: failure() qui envoie un message dans le canal du groupe (Discord par exemple), ou qui ouvre automatiquement une issue GitHub assignée à tous les membres. Chacun peut aussi activer « Watch » sur le dépôt pour recevoir les notifications des Actions.
 
+Exercice C :
+
+Sur les 30 derniers jours, le modèle a une précision de 0,40 et un rappel de 0,50, contre 0,97 et 0,81 sur sa carte. La baisse est nette, mais il faut la relativiser : il n'y a eu que 4 jours de forte demande sur la période, donc chaque erreur pèse lourd (un jour raté fait perdre 25 % de rappel). Elle rejoint aussi la question 2 : cette année est plus douce, donc moins de jours dépassent le seuil de 5228 MW calculé l'an dernier. Il faudrait suivre ces chiffres sur plusieurs semaines avant de décider de réentraîner le modèle.
+
+Exercice D :
+
+Sur les 30 derniers jours, 90 % des journées sont des « Journées d'hiver » et 10 % des « Journées d'été », contre 93 % et 7 % sur les mêmes jours l'an dernier. Les parts sont très proches : le rythme des journées n'a presque pas changé d'une année sur l'autre. Le léger surplus de journées de type « été » correspond à un début d'hiver plus doux.

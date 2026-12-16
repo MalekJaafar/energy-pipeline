@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-16T20:17:00+00:00",
+  "generated_at": "2026-12-16T20:28:30+00:00",
   "rows": 18598,
   "freshness": {
     "last_timestamp": "2026-12-15T23:00:00+00:00",
-    "age_hours": 21.3,
+    "age_hours": 21.5,
     "ok": true
   },
   "completeness": {
@@ -46,5 +46,28 @@
       "threshold": 0.1,
       "drifted": true
     }
-  }
+  },
+  "model_performance": {
+    "days": 30,
+    "high_demand_days": 4,
+    "precision": 0.4,
+    "recall": 0.5,
+    "card_precision": 0.9744,
+    "card_recall": 0.8085
+  },
+  "cluster_shares": {
+    "current": {
+      "0": 0.9,
+      "1": 0.1
+    },
+    "reference": {
+      "0": 0.9333,
+      "1": 0.0667
+    }
+  },
+  "model_performance": 
+    {"days": 30, "high_demand_days": 4, "precision": 0.4, "recall": 0.5,
+                      "card_precision": 0.9744, "card_recall": 0.8085},
+  "cluster_shares": 
+    {"current": {"0": 0.9, "1": 0.1}, "reference": {"0": 0.9333, "1": 0.0667}}
 }
